@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ПТС ИД</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f6fa; font: 14px/1.4 system-ui, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #fallback { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #fallback a { color: #174be8; }
+</style>
+</head>
+<body>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbzUABRSXhzejixvKrbG2zvDYnsjOZ4hPVD_Un-gongkWwQ1ok4yXDGCYU6f7QtqfYFF-g/exec" title="ПТС ИД" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+<div id="fallback"><p>Приложение не открылось внутри страницы.<br><a href="https://script.google.com/macros/s/AKfycbzUABRSXhzejixvKrbG2zvDYnsjOZ4hPVD_Un-gongkWwQ1ok4yXDGCYU6f7QtqfYFF-g/exec">Открыть «ПТС ИД» напрямую</a></p></div>
+<script>
+  // Если за 25 с рамка так и не загрузилась — показываем прямую ссылку.
+  var ok = false; document.getElementById('app').addEventListener('load', function () { ok = true; });
+  setTimeout(function () { if (!ok) { document.getElementById('app').style.display = 'none'; document.getElementById('fallback').style.display = 'flex'; } }, 25000);
+</script>
+</body>
+</html>
