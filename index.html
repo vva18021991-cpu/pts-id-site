@@ -5,20 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>ПТС ИД</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#070b1a">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f6fa; font: 14px/1.4 system-ui, sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
   #fallback { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
   #fallback a { color: #174be8; }
+  /* Кнопка установки: появляется, только когда браузер разрешает установку и страница ещё не установлена. */
+  #install { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 10; display: none; align-items: center; gap: 2px;
+    background: #070b1a; border: 1px solid #38d4ff; border-radius: 999px; box-shadow: 0 0 14px rgba(56, 212, 255, .45); }
+  #install button { font: inherit; color: #38d4ff; background: none; border: 0; cursor: pointer; padding: 8px 6px 8px 16px; }
+  #install button#install-close { color: #8a97b8; padding: 8px 14px 8px 6px; font-size: 16px; line-height: 1; }
+  #install button:hover { color: #ffad42; }
 </style>
 </head>
 <body>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbzUABRSXhzejixvKrbG2zvDYnsjOZ4hPVD_Un-gongkWwQ1ok4yXDGCYU6f7QtqfYFF-g/exec" title="ПТС ИД" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
 <div id="fallback"><p>Приложение не открылось внутри страницы.<br><a href="https://script.google.com/macros/s/AKfycbzUABRSXhzejixvKrbG2zvDYnsjOZ4hPVD_Un-gongkWwQ1ok4yXDGCYU6f7QtqfYFF-g/exec">Открыть «ПТС ИД» напрямую</a></p></div>
+<div id="install" role="group" aria-label="Установка приложения">
+  <button id="install-go" type="button">⬇ Установить ПТС ИД на компьютер</button>
+  <button id="install-close" type="button" aria-label="Скрыть">×</button>
+</div>
 <script>
   // Если за 25 с рамка так и не загрузилась — показываем прямую ссылку.
   var ok = false; document.getElementById('app').addEventListener('load', function () { ok = true; });
   setTimeout(function () { if (!ok) { document.getElementById('app').style.display = 'none'; document.getElementById('fallback').style.display = 'flex'; } }, 25000);
+
+  // Установка как приложения (PWA): ярлык на рабочем столе, отдельное окно без адресной строки.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+  (function () {
+    var box = document.getElementById('install'), deferred = null, KEY = 'pts-install-hidden';
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    function hidden() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e;
+      if (!standalone && !hidden()) box.style.display = 'flex';
+    });
+    document.getElementById('install-go').addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; box.style.display = 'none'; });
+    });
+    document.getElementById('install-close').addEventListener('click', function () {
+      box.style.display = 'none';
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    });
+    window.addEventListener('appinstalled', function () { box.style.display = 'none'; });
+  })();
 </script>
 </body>
 </html>
